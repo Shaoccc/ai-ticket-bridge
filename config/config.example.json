@@ -1,0 +1,64 @@
+{
+  "tickets_root": "D:\\ai-tickets",
+  "host": "127.0.0.1",
+  "port": 47821,
+  "token": "CHANGE_ME",
+  "allow_origins": [
+    "https://gemini.google.com",
+    "https://www.gemini.google.com",
+    "chrome-extension://"
+  ],
+  "project_workspaces": {
+    "demo-project": "D:\\ai-tickets\\demo-project"
+  },
+  "executor": {
+    "default": "agy",
+    "per_project": {}
+  },
+  "executors": {
+    "agy": {
+      "type": "agy",
+      "executable": "agy",
+      "extra_args": [
+        "--dangerously-skip-permissions",
+        "--output-format",
+        "text"
+      ],
+      "print_timeout": "45m",
+      "timeout_seconds": 2700
+    },
+    "codebuddy": {
+      "type": "codebuddy",
+      "executable": "codebuddy",
+      "extra_args": [
+        "-y",
+        "--output-format",
+        "text"
+      ],
+      "timeout_seconds": 2700
+    },
+    "codex": {
+      "type": "codex",
+      "executable": "codex",
+      "extra_args": [],
+      "timeout_seconds": 2700
+    }
+  },
+  "web_sites": {
+    "host_suffixes": [
+      "gemini.google.com",
+      "chat.deepseek.com"
+    ],
+    "url_prefixes": []
+  },
+  "worker": {
+    "visible": true,
+    "open_log_viewer": true
+  },
+  "git": {
+    "enabled": true,
+    "skip_if_dirty": false,
+    "fail_if_dirty": true
+  },
+  "worker_poll_seconds": 2
+}

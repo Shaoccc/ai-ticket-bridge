@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>AI Ticket Bridge</title>
+  <style>
+    html, body { width: 100%; }
+    body { font: 13px/1.4 system-ui, sans-serif; margin: 0; padding: 12px 14px 20px; box-sizing: border-box; color: #111; }
+    .tabs { display: flex; gap: 2px; border-bottom: 1px solid #e5e7eb; margin-bottom: 12px; }
+    .tab { margin: 0; flex: 1; border: 0; border-bottom: 2px solid transparent; border-radius: 6px 6px 0 0; background: transparent; padding: 7px 10px; font: inherit; font-weight: 600; color: #6b7280; cursor: pointer; }
+    .tab:hover { background: #f3f4f6; color: #111; }
+    .tab[aria-selected="true"] { color: #1d4ed8; border-bottom-color: #2563eb; background: #eff6ff; }
+    .tab:focus-visible { outline: 2px solid #93c5fd; outline-offset: -2px; }
+    .panel[hidden] { display: none; }
+    .pin-hint { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; border-radius: 6px; padding: 6px 8px; font-size: 12px; margin-bottom: 10px; }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0 6px; }
+    .sec-head h4, .panel h4 { margin: 12px 0 6px; }
+    .sec-head h4 { margin: 0; }
+    .sec-head button { margin-top: 0; padding: 3px 8px; font-size: 12px; }
+    .active { border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 8px; margin-bottom: 6px; }
+    .active .st { font-weight: 600; }
+    .active.processing .st, .active.queued .st { color: #b45309; }
+    .active.done .st { color: #15803d; }
+    .active.failed .st { color: #b91c1c; }
+    .active .meta { color: #666; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .spin { display: inline-block; width: 10px; height: 10px; border: 2px solid #fcd34d; border-top-color: #b45309; border-radius: 50%; animation: aitb-spin .8s linear infinite; vertical-align: -1px; margin-right: 4px; }
+    @keyframes aitb-spin { to { transform: rotate(360deg); } }
+    label { display: block; margin: 8px 0 4px; font-weight: 600; }
+    input { width: 100%; box-sizing: border-box; padding: 6px 8px; }
+    button { margin-top: 10px; padding: 6px 10px; cursor: pointer; }
+    .row { display: flex; gap: 8px; }
+    .hint { color: #666; font-size: 12px; margin-top: 8px; }
+    .site { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:3px 0; }
+    .site button { margin-top:0; padding:2px 6px; }
+    .receipt { border-top: 1px solid #eee; padding: 6px 0; }
+    .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .card-head .card-title { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+    .active .st { display: flex; align-items: center; gap: 4px; }
+    .active .st .st-text { min-width: 0; flex: 1; }
+    .url-short { color: #666; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+    .icon-actions { display: inline-flex; align-items: center; gap: 4px; flex: none; margin-left: auto; }
+    .icon-btn-wrap { display: inline-flex; }
+    .icon-btn { margin: 0; width: 26px; height: 26px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #e5e7eb; border-radius: 6px; background: #fff; color: #4b5563; cursor: pointer; transition: background .12s, color .12s, border-color .12s; }
+    .icon-btn svg { width: 15px; height: 15px; display: block; pointer-events: none; }
+    .icon-btn:hover:not(:disabled) { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .icon-btn.icon-done:hover:not(:disabled) { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .icon-btn:focus-visible { outline: 2px solid #93c5fd; outline-offset: 1px; }
+    .icon-btn:disabled { opacity: .4; cursor: not-allowed; background: #f9fafb; pointer-events: none; }
+    .settings-note { color: #666; font-size: 12px; margin: 0 0 4px; }
+    hr.sep { border: 0; border-top: 1px solid #e5e7eb; margin: 16px 0 4px; }
+  </style>
+</head>
+<body>
+  <h3 style="margin:0 0 8px">AI Ticket Bridge</h3>
+  <div class="tabs" role="tablist" aria-label="侧栏页签">
+    <button id="tab-tickets" class="tab" type="button" role="tab" aria-selected="true" aria-controls="panel-tickets">工单</button>
+    <button id="tab-settings" class="tab" type="button" role="tab" aria-selected="false" aria-controls="panel-settings" tabindex="-1">设置</button>
+  </div>
+
+  <section id="panel-tickets" class="panel" role="tabpanel" aria-labelledby="tab-tickets">
+    <div class="pin-hint">侧栏可以固定：点侧栏标题旁的钉住图标（📌）即可固定，切换标签页也不会收起。若浏览器没有钉住图标，可在侧栏标题的「⋮」菜单里找。</div>
+    <div class="sec-head">
+      <h4>进行中的工单</h4>
+    </div>
+    <div id="active"></div>
+    <div class="sec-head" style="margin-top:14px">
+      <h4>待回填回执</h4>
+      <button id="poll">立即拉回执</button>
+    </div>
+    <div id="list"></div>
+    <div id="msg" class="hint"></div>
+  </section>
+
+  <section id="panel-settings" class="panel" role="tabpanel" aria-labelledby="tab-settings" hidden>
+    <p class="settings-note">这里的配置一般只需设置一次。</p>
+    <h4 style="margin-top:6px">Receiver</h4>
+    <label>Receiver 地址</label>
+    <input id="receiverBase" placeholder="http://127.0.0.1:47821" />
+    <label>Token（与 D:\ai-tickets\_bridge\config\config.json 相同）</label>
+    <input id="token" type="password" placeholder="Bearer token" />
+    <div class="row">
+      <button id="save">保存</button>
+    </div>
+    <div id="settingsMsg" class="hint"></div>
+
+    <hr class="sep" />
+    <h4>网页站点（派单条生效的域名）</h4>
+    <div id="sites"></div>
+    <div class="row">
+      <input id="newSite" placeholder="例如 kimi.com 或 https://www.kimi.com/" />
+      <button id="addSite">添加</button>
+    </div>
+    <div class="row">
+      <button id="grantSites">授权并启用</button>
+      <button id="saveSites">保存到 config.json</button>
+    </div>
+    <div id="siteMsg" class="hint"></div>
+  </section>
+
+  <script src="sites.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

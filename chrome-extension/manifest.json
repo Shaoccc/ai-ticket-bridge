@@ -1,0 +1,50 @@
+{
+  "manifest_version": 3,
+  "name": "AI Ticket Bridge",
+  "version": "0.1.8",
+  "description": "从已配置的网页 AI 站点（默认 Gemini、DeepSeek）一键派单到本机 Receiver，并轮询回执填入输入框（不自动发送）。",
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms",
+    "scripting",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:47821/*",
+    "https://gemini.google.com/*",
+    "https://www.gemini.google.com/*",
+    "https://chat.deepseek.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*",
+    "http://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "action": {
+    "default_title": "AI Ticket Bridge（点击打开侧栏）"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://gemini.google.com/*",
+        "https://www.gemini.google.com/*",
+        "https://chat.deepseek.com/*"
+      ],
+      "js": [
+        "sites.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  }
+}

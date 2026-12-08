@@ -1,0 +1,192 @@
+#ai-ticket-bridge-bar {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 2147483647;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  background: #18181b;
+  color: #fafafa;
+  border: 1px solid #3f3f46;
+  border-radius: 8px;
+  font: 12px/1.2 system-ui, sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+#ai-ticket-bridge-bar .aitb-title {
+  font-weight: 600;
+  color: #93c5fd;
+  margin-right: 2px;
+}
+
+#ai-ticket-bridge-bar .aitb-input {
+  width: 150px;
+  max-width: 240px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  border: 1px solid #52525b;
+  background: #27272a;
+  color: #fff;
+  font-size: 12px;
+}
+
+#ai-ticket-bridge-bar .aitb-select option {
+  background: #27272a;
+  color: #fff;
+}
+
+#ai-ticket-bridge-bar .aitb-btn {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 0;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#ai-ticket-bridge-bar .aitb-btn-secondary {
+  background: #3f3f46;
+}
+
+#ai-ticket-bridge-bar .aitb-status {
+  color: #a1a1aa;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---------- 派单后「处理中」 ---------- */
+.aitb-spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid rgba(252, 211, 77, 0.35);
+  border-top-color: #fcd34d;
+  border-radius: 50%;
+  animation: aitb-spin 0.8s linear infinite;
+  flex: none;
+}
+
+.aitb-spinner-lg {
+  width: 18px;
+  height: 18px;
+  border-width: 3px;
+}
+
+@keyframes aitb-spin {
+  to { transform: rotate(360deg); }
+}
+
+#ai-ticket-bridge-bar.aitb-processing {
+  border-color: #f59e0b;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.35), 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+
+#ai-ticket-bridge-bar.aitb-done {
+  border-color: #22c55e;
+}
+
+#ai-ticket-bridge-bar.aitb-failed {
+  border-color: #ef4444;
+}
+
+#ai-ticket-bridge-bar .aitb-status {
+  max-width: 320px;
+}
+
+#ai-ticket-bridge-bar .aitb-btn:disabled,
+#ai-ticket-bridge-bar .aitb-btn-busy {
+  background: #52525b;
+  color: #d4d4d8;
+  cursor: progress;
+}
+
+/* 轻遮罩：不拦截点击，聊天输入框仍可用 */
+#ai-ticket-bridge-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483645;
+  background: rgba(15, 23, 42, 0.18);
+  pointer-events: none;
+}
+
+#ai-ticket-bridge-progress {
+  position: fixed;
+  right: 16px;
+  bottom: 68px;
+  z-index: 2147483646;
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 12px 14px;
+  background: #18181b;
+  color: #fafafa;
+  border: 1px solid #3f3f46;
+  border-left: 4px solid #f59e0b;
+  border-radius: 10px;
+  font: 13px/1.45 system-ui, sans-serif;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+#ai-ticket-bridge-progress.aitb-prog-running {
+  animation: aitb-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes aitb-pulse {
+  0%, 100% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 0 rgba(245, 158, 11, 0.45); }
+  50% { box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 0 6px rgba(245, 158, 11, 0); }
+}
+
+#ai-ticket-bridge-progress.aitb-done { border-left-color: #22c55e; }
+#ai-ticket-bridge-progress.aitb-failed { border-left-color: #ef4444; }
+
+#ai-ticket-bridge-progress .aitb-prog-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+#ai-ticket-bridge-progress.aitb-done .aitb-prog-title { color: #86efac; }
+#ai-ticket-bridge-progress.aitb-failed .aitb-prog-title { color: #fca5a5; }
+#ai-ticket-bridge-progress.aitb-prog-running .aitb-prog-title { color: #fcd34d; }
+
+#ai-ticket-bridge-progress .aitb-prog-detail {
+  margin-top: 6px;
+  color: #d4d4d8;
+  font-size: 12px;
+  word-break: break-all;
+}
+
+#ai-ticket-bridge-progress .aitb-prog-actions {
+  display: flex;
+  gap: 6px;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+#ai-ticket-bridge-progress .aitb-btn {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 0;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+#ai-ticket-bridge-progress .aitb-btn-secondary {
+  background: #3f3f46;
+}
+
+#ai-ticket-bridge-overlay[hidden],
+#ai-ticket-bridge-progress[hidden],
+#ai-ticket-bridge-progress [hidden],
+.aitb-spinner[hidden] {
+  display: none !important;
+}
