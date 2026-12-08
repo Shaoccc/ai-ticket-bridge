@@ -80,9 +80,42 @@ python -c "import secrets; print(secrets.token_urlsafe(24))"
 3. 点工具栏上的扩展图标打开侧栏，在「设置」页填入与 `config.json` 相同的 token 并保存。
 4. 如需在 Gemini / DeepSeek 以外的站点派单，在「设置」页添加域名，点「授权并启用」，在 Chrome 弹窗中允许访问。
 
-### 6. 派一单
+### 6. 给网页 AI 添加派单 Skill
 
-1. 在网页 AI 对话里让它按工单格式输出（格式见 `examples/sample_ticket.md`，可把 `examples/gemini-gem-instructions.txt` 作为对话的系统指令）。
+网页 AI 本身不知道本项目的工单格式。把 `examples/gemini-gem-instructions.txt` 作为 Skill（系统指令）保存到网页 AI 里，之后每次对话选用它，它就会在你说「派单」或「导出工单」时输出标准工单代码块。
+
+> 这个文件名里的 `gem` 是历史命名：Gemini 已把 **Gems** 过渡为 **Skills**（个人账号从 2026 年 11 月开始），本文统一叫 Skill。
+
+#### Gemini：用官方 Skill
+
+1. 打开 [Gemini](https://gemini.google.com/) 并登录（Skill 需要已登录、年满 18 岁的个人账号；工作/学校账号开放较晚）。
+2. 在左侧边栏点 **Customize（自定义）**，再点页面顶部的 **Skills**。如果侧栏里没有 Customize，先点 **More（更多）**。界面文案可能随改版变化：找不到时，在侧栏或设置里找 **Skills / Gems / 自定义指令**。
+3. 在 Skills 页顶部点 **Create（创建）→ Create manually（手动创建）**，新建一个 Skill。
+4. 填写：
+   - **名称**：建议 `ticket-dispatch`（Gemini 会把名称规范成小写、用连字符连接的形式）。
+   - **描述**：写清什么时候用，例如：`当用户讨论开发需求，并说「派单」或「导出工单」时使用，用于输出标准工单。` Gemini 主要根据名称和描述判断是否自动启用 Skill。
+   - **指令（Instructions）**：用文本编辑器打开本仓库的 `examples/gemini-gem-instructions.txt`，把**全文**复制粘贴进去。
+5. 点 **Create** 保存。
+6. 新建一个对话，在输入框输入 `/` 再选这个 Skill（官方说明以后会改为 `@`）；也可以直接让 Gemini 按描述自动启用。和它讨论需求，收敛后对它说「派单」或「导出工单」，它应只输出一个 <code>```markdown</code> 工单代码块。
+7. 在页面右下角的扩展派单条选择项目，点「派发工单」（见下一节）。
+
+不想建 Skill 时，也可以把该文件内容直接贴进当轮对话当临时指令，但每次新对话都要重贴；用 Skill 更省事。
+
+#### DeepSeek：借助第三方扩展 DeepSeek++
+
+DeepSeek 网页本身不一定有和 Gemini 一样的 Skill 功能。作者自测时的做法是：另外安装第三方浏览器扩展 **DeepSeek++**（[Chrome 应用商店](https://chromewebstore.google.com/detail/deepseek++/kdmpkkahkhdmdhfkdihkopikgcocbpbf)，[GitHub](https://github.com/zhu1090093659/deepseek-pp)），再用它的 Skill 功能：
+
+1. 安装 DeepSeek++，打开 [DeepSeek](https://chat.deepseek.com/) 并登录。
+2. 打开 DeepSeek++ 的侧边栏，进入 **Skill** 页，新建一个自定义 Skill。
+3. 把 `examples/gemini-gem-instructions.txt` 的**全文**作为该 Skill 的指令填入并保存。
+4. 在 DeepSeek 输入框输入 `/`，选择这个 Skill，再正常讨论需求；说「派单」或「导出工单」即可得到工单代码块。
+5. 用页面右下角的扩展派单条派发。
+
+> DeepSeek++ 是第三方扩展，**不是本仓库提供**，本项目也不依赖它；是否安装、安装后的风险由你自己判断和承担。不想装扩展时，可以每轮把 `gemini-gem-instructions.txt` 的内容手动粘贴到对话里。
+
+### 7. 派一单
+
+1. 按上一节给网页 AI 添加派单 Skill，和它讨论需求，收敛后说「派单」或「导出工单」，让它输出工单代码块（格式见 `examples/sample_ticket.md`）。
 2. 页面右下角「派单」条选择项目，点「派发工单」。页面会显示「处理中」。
 3. Worker 执行完后，状态变为「已完成」；在页面或侧栏点「打开原对话并填入」，回执会填入原对话输入框，由你确认后手动发送。
 
